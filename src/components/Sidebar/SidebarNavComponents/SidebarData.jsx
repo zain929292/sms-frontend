@@ -120,6 +120,11 @@ export const PAGE_CONFIG = {
     to: "/users",
     icon: Users,
   },
+  teacher_assign: {
+    label: "Assign Teacher",
+    to: "/assign-teachers",
+    icon: UserCheck,
+  },
   // staff: {
   //   label: "Staff",
   //   to: "/users",

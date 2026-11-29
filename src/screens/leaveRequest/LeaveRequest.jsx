@@ -10,7 +10,6 @@ import LeaveRequestMonthFilter from "../../components/LeaveRequest/LeaveRequestM
 
 import LeaveRequestModal from "../../utils/modals/leaveRequest/LeaveRequestModal";
 import LeaveApprovalModal from "../../utils/modals/leaveRequest/LeaveApprovalModal";
-// import LeaveRequestViewModal from "../../utils/modals/leaveRequest/LeaveRequestViewModal";
 
 import useLeaveRequest from "../../hook/LeaveRequest/useLeaveRequest";
 
@@ -134,13 +133,6 @@ export default function LeaveRequest() {
         userOptions={s.userOptions || []}
         saving={s.saving}
       />
-
-      {/* View Modal */}
-      {/* <LeaveRequestViewModal
-        isOpen={s.isViewModalOpen}
-        onClose={s.closeViewModal}
-        leaveRequest={s.viewLeaveRequest}
-      /> */}
 
       {/* Approval Modal */}
       <LeaveApprovalModal

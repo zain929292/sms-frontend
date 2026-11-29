@@ -30,6 +30,7 @@ const ExamDetails = lazy(()=> import("../screens/examDetails/ExamDetails"));
 
 const User = lazy (()=> import("../screens/Users/Users"));
 const Staff = lazy (()=> import("../screens/staff/Staff"));
+const AssignTeacher = lazy (()=> import("../screens/teacher-assignments/TeacherAssignments"));
 const StaffAttendance = lazy(()=> import("../screens/staffAttendance/StaffAttendance"));
 const StaffLeaveRequests = lazy(()=> import("../screens/leaveRequest/LeaveRequest"));
 const SalaryStructure = lazy(()=> import("../screens/salaryStructure/SalaryStructure"));
@@ -68,8 +69,10 @@ const PROTECTED_ROUTES = [
   { path: "administration/users", element: page(Users) },
   { path: "administration/roles", element: page(Roles) },
   { path: "administration/permissions", element: page(Permissions) },
+
   {path: "users" , element: page(User)},
   {path:"staff/employees", element: page(Staff)},
+  {path:"assign-teachers", element: page(AssignTeacher)},
   {path:"staff/attendance", element: page(StaffAttendance)},
   {path: "/staff/leave-requests", element: page(StaffLeaveRequests)},
   {path: "/staff/salary-structure", element: page(SalaryStructure)},

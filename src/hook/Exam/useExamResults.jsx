@@ -9,8 +9,9 @@ import {
 
 import { getExams } from "../../redux/api_data/examApi/examApi";
 
-import useClasses from "../useClasses";
+import { getStudentEnrollments } from "../../redux/api_data/studentEnrollmentApi/studentEnrollmentApi";
 
+// const EMPTY_PAGINATION
 const EMPTY_PAGINATION = {
   current_page: 1,
   per_page: 10,
@@ -35,8 +36,7 @@ export default function useExamResults() {
   // Data
   const [results, setResults] = useState([]);
   const [exams, setExams] = useState([]);
-
-  const { classes } = useClasses(1, 100);
+  const [classes, setClasses] = useState([]);
 
   // Class Tabs
   const [selectedClassTab, setSelectedClassTab] = useState("all");
@@ -59,6 +59,35 @@ export default function useExamResults() {
   // Loading
   const [loading, setLoading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+
+  // Fetch Classes from Student Enrollments
+  const fetchClasses = useCallback(async () => {
+    try {
+      const response = await getStudentEnrollments({
+        page: 1,
+        limit: 100,
+        status: "active",
+      });
+
+      const enrollments = response.data?.data || [];
+      const uniqueClasses = new Map();
+
+      enrollments.forEach((item) => {
+        if (item.class_id) {
+          uniqueClasses.set(String(item.class_id), {
+            id: item.class_id,
+            name: item.class_name || `Class ${item.class_id}`,
+            status: "active",
+          });
+        }
+      });
+
+      setClasses(Array.from(uniqueClasses.values()));
+    } catch (error) {
+      console.error("Failed to fetch classes:", error);
+      setClasses([]);
+    }
+  }, []);
 
   // Fetch Exam Results
   const fetchResults = useCallback(async () => {
@@ -168,6 +197,10 @@ export default function useExamResults() {
   useEffect(() => {
     fetchExams();
   }, [fetchExams]);
+
+  useEffect(() => {
+    fetchClasses();
+  }, [fetchClasses]);
 
   useEffect(() => {
     fetchResults();
