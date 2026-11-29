@@ -34,9 +34,9 @@ const AnnouncementsSection = ({
           </div>
         </div>
 
-        <div className="sm:hidden">
+        {/* <div className="sm:hidden">
           <Bell size={17} className="text-teal-700" />
-        </div>
+        </div> */}
       </div>
 
       {/* Announcement Content */}
