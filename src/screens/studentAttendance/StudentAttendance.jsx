@@ -50,7 +50,7 @@ export default function StudentAttendance() {
       <StudentAttendanceHeader
         studentCount={s.activeCount || 0}
         attendanceDate={s.attendanceDate}
-        onAddAttendance={s.openCreateModal}
+        // onAddAttendance={s.openCreateModal}
       />
 
       {/* Statistics */}
