@@ -1,7 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  Eye,
   Pencil,
   Trash2,
   CheckCircle,
@@ -12,13 +11,13 @@ import leaveRequestApi from "../../redux/api_data/leaveRequestApi/leaveRequestAp
 import { getUsers } from "../../redux/api_data/userApi/userApi";
 
 // Initial month format: YYYY-MM
-const getCurrentMonth = () => {
-  const today = new Date();
+// const getCurrentMonth = () => {
+//   const today = new Date();
 
-  return `${today.getFullYear()}-${String(
-    today.getMonth() + 1
-  ).padStart(2, "0")}`;
-};
+//   return `${today.getFullYear()}-${String(
+//     today.getMonth() + 1
+//   ).padStart(2, "0")}`;
+// };
 
 // Empty pagination
 const EMPTY_PAGINATION = {
@@ -69,9 +68,7 @@ export default function useLeaveRequest({
   const [leaveTypeFilter, setLeaveTypeFilter] = useState("");
 
   // Month and date filters
-  const [selectedMonth, setSelectedMonth] = useState(
-    getCurrentMonth
-  );
+  const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
 
   // Pagination
@@ -86,10 +83,6 @@ export default function useLeaveRequest({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedLeaveRequest, setSelectedLeaveRequest] =
     useState(null);
-
-  // View modal
-  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-  const [viewLeaveRequest, setViewLeaveRequest] = useState(null);
 
   // Approval modal
   const [isApprovalModalOpen, setIsApprovalModalOpen] =
@@ -274,15 +267,15 @@ export default function useLeaveRequest({
   }, []);
 
   // Clear filters
-  const handleClearFilters = useCallback(() => {
-    setSearchTerm("");
-    setSelectedLeaveRequestApplicant(null);
-    setStatusFilter("");
-    setLeaveTypeFilter("");
-    setSelectedDate("");
-    setSelectedMonth(getCurrentMonth());
-    setCurrentPage(1);
-  }, []);
+const handleClearFilters = useCallback(() => {
+  setSearchTerm("");
+  setSelectedLeaveRequestApplicant(null);
+  setStatusFilter("");
+  setLeaveTypeFilter("");
+  setSelectedDate("");
+  setSelectedMonth("");
+  setCurrentPage(1);
+}, []);
 
   // Clear all filters
   const handleClearAllFilters = useCallback(() => {
@@ -312,18 +305,6 @@ export default function useLeaveRequest({
   const closeModal = useCallback(() => {
     setIsModalOpen(false);
     setSelectedLeaveRequest(null);
-  }, []);
-
-  // View leave request modal
-  const openViewModal = useCallback((record) => {
-    setViewLeaveRequest(record);
-    setIsViewModalOpen(true);
-  }, []);
-
-  // Close view modal
-  const closeViewModal = useCallback(() => {
-    setViewLeaveRequest(null);
-    setIsViewModalOpen(false);
   }, []);
 
   // Open approval modal
@@ -543,56 +524,52 @@ export default function useLeaveRequest({
   );
 
   // Table row actions
-  const getRowActions = useCallback(
-    (row) => {
-      const actions = [
-        {
-          label: "View Leave Request",
-          icon: <Eye size={14} />,
+
+// Table row actions
+const getRowActions = useCallback(
+  (row) => {
+    const actions = [];
+
+    if (row.status === "pending") {
+      if (canApprove) {
+        actions.push({
+          label: "Approve / Reject",
+          icon: <CheckCircle size={14} />,
           onClick: (selectedRow) =>
-            openViewModal(selectedRow || row),
-        },
-      ];
-
-      if (row.status === "pending") {
-        actions.push(
-          {
-            label: "Edit Leave Request",
-            icon: <Pencil size={14} />,
-            onClick: (selectedRow) =>
-              openEditModal(selectedRow || row),
-          },
-          {
-            label: "Delete Leave Request",
-            icon: <Trash2 size={14} />,
-            variant: "danger",
-            onClick: (selectedRow) =>
-              handleDeleteLeaveRequest(
-                (selectedRow || row).id
-              ),
-          }
-        );
-
-        if (canApprove) {
-          actions.push({
-            label: "Approve / Reject",
-            icon: <CheckCircle size={14} />,
-            onClick: (selectedRow) =>
-              openApprovalModal(selectedRow || row),
-          });
-        }
+            openApprovalModal(selectedRow || row),
+        });
       }
+      actions.push(
+        {
+          label: "Edit Leave Request",
+          icon: <Pencil size={14} />,
+          onClick: (selectedRow) =>
+            openEditModal(selectedRow || row),
+        },
+        {
+          label: "Delete Leave Request",
+          icon: <Trash2 size={14} />,
+          variant: "danger",
+          onClick: (selectedRow) =>
+            handleDeleteLeaveRequest(
+              (selectedRow || row).id
+            ),
+        }
+      );
 
-      return actions;
-    },
-    [
-      canApprove,
-      openViewModal,
-      openEditModal,
-      handleDeleteLeaveRequest,
-      openApprovalModal,
-    ]
-  );
+
+    }
+
+    return actions;
+  },
+  [
+    canApprove,
+    openEditModal,
+    handleDeleteLeaveRequest,
+    openApprovalModal,
+  ]
+);
+
 
   // Export leave requests
   const handleExport = useCallback(() => {
@@ -679,12 +656,13 @@ export default function useLeaveRequest({
   );
 
   // Month is default filter
-  const hasFilters = Boolean(
-    searchTerm ||
-    statusFilter ||
-    leaveTypeFilter ||
-    selectedDate
-  );
+const hasFilters = Boolean(
+  searchTerm ||
+  statusFilter ||
+  leaveTypeFilter ||
+  selectedDate ||
+  selectedMonth
+);
 
   // Debounced backend search and filters
   useEffect(() => {
@@ -759,12 +737,6 @@ export default function useLeaveRequest({
     openEditModal,
     closeModal,
     handleSaveLeaveRequest,
-
-    // View modal
-    isViewModalOpen,
-    viewLeaveRequest,
-    openViewModal,
-    closeViewModal,
 
     // Approval modal
     isApprovalModalOpen,

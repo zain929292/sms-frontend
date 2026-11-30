@@ -1,22 +1,16 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../config/Api.redux";
 
-/* -------------------------------------------------------------------------- */
-/*                                   Helpers                                  */
-/* -------------------------------------------------------------------------- */
-
-/** Save session in one place (keeps every key other files may read). */
 const saveSession = (user, token) => {
   try {
     if (token) localStorage.setItem("authToken", token);
+
     if (user) {
       const serialized = JSON.stringify(user);
       localStorage.setItem("user", serialized);
-      localStorage.setItem("authUser", serialized); // used by Sidebar
+      localStorage.setItem("authUser", serialized);
     }
-  } catch (e) {
-    /* storage full / blocked - state in Redux still works */
-  }
+  } catch (e) {}
 };
 
 const clearSession = () => {
@@ -24,55 +18,32 @@ const clearSession = () => {
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
     localStorage.removeItem("authUser");
-  } catch (e) {
-    /* ignore */
-  }
+  } catch (e) {}
 };
 
-/** Convert any axios error into a serializable rejection payload. */
 const toRejection = (error, fallbackMessage) => {
   const data = error.response?.data;
+
   return {
     message: data?.message || error.message || fallbackMessage,
     errors: data?.errors ?? null,
-    attempts: data?.attempts, // needed by the Signin screen
-    status: error.response?.status ?? 0, // needed for 423 (locked) handling
+    attempts: data?.attempts,
+    status: error.response?.status ?? 0,
     success: false,
   };
 };
 
-/** Flatten a user + user_details record for the UI. */
-const mapUser = (user) => {
-  const d = user.user_details ?? null;
+// SMS User structure
+const mapUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  role_name: user.role_name ?? null,
+  created_at: user.created_at,
+  user_details: user.user_details ?? null,
+});
 
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    role_name: user.role_name ?? null,
-    created_at: user.created_at,
-    staff: d,
-    staff_id: d?.id ?? null,
-    cnic: d?.cnic ?? null,
-    phone: d?.phone ?? null,
-    specialization: d?.specialization ?? null,
-    consultation_fee: d?.consultation_fee ?? null,
-    basic_salary: d?.basic_salary ?? null,
-    commission: d?.commission ?? null,
-    start_time: d?.start_time ?? null,
-    end_time: d?.end_time ?? null,
-    shift: d?.shift ?? null,
-    status: d?.status || "Inactive",
-    isStaff: !!d,
-  };
-};
-
-/* -------------------------------------------------------------------------- */
-/*                                   Thunks                                   */
-/* -------------------------------------------------------------------------- */
-
-/** Login an existing user. */
 export const login = createAsyncThunk(
   "auth/login",
   async (loginData, { rejectWithValue }) => {
@@ -99,28 +70,34 @@ export const login = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(toRejection(error, "Login failed"));
     }
-  },
+  }
 );
 
-/** Register a new user. */
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
   async (userData, { rejectWithValue }) => {
     try {
       const { data } = await api.post("/user/register", userData);
+
       const { user, token, message } = data;
 
-      // NOTE: if backend returns a token, the session is replaced (as before).
-      if (token) saveSession(user, token);
+      const formattedUser = user ? mapUser(user) : null;
 
-      return { user, token, message };
+      if (token) {
+        saveSession(formattedUser, token);
+      }
+
+      return {
+        user: formattedUser,
+        token,
+        message,
+      };
     } catch (error) {
       return rejectWithValue(toRejection(error, "Registration failed"));
     }
-  },
+  }
 );
 
-/** Fetch all users with staff details (paginated). */
 export const getAllUsers = createAsyncThunk(
   "auth/getAllUsers",
   async (page = 1, { rejectWithValue }) => {
@@ -140,45 +117,51 @@ export const getAllUsers = createAsyncThunk(
         message: res.message,
         data: (res.data || []).map(mapUser),
         pagination: res.pagination,
+        stats: res.stats,
         success: true,
       };
     } catch (error) {
-      return rejectWithValue(toRejection(error, "Failed to fetch users"));
+      return rejectWithValue(
+        toRejection(error, "Failed to fetch users")
+      );
     }
-  },
+  }
 );
-
-/* -------------------------------------------------------------------------- */
-/*                                    Slice                                   */
-/* -------------------------------------------------------------------------- */
 
 const initialState = {
   user: null,
   token: null,
   loading: false,
   error: null,
+
   users: [],
   usersLoading: false,
   usersError: null,
   pagination: null,
+  stats: null,
 };
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
+
   reducers: {
     logout: () => {
       clearSession();
       return initialState;
     },
+
     clearUsers: (state) => {
       state.users = [];
       state.pagination = null;
+      state.stats = null;
     },
+
     clearError: (state) => {
       state.error = null;
     },
   },
+
   extraReducers: (builder) => {
     builder
       // Login
@@ -204,14 +187,17 @@ const authSlice = createSlice({
       .addCase(registerUser.fulfilled, (state, { payload }) => {
         state.loading = false;
         state.user = payload.user;
-        if (payload.token) state.token = payload.token;
+
+        if (payload.token) {
+          state.token = payload.token;
+        }
       })
       .addCase(registerUser.rejected, (state, { payload, error }) => {
         state.loading = false;
         state.error = payload || { message: error?.message };
       })
 
-      // Get all users
+      // Get All Users
       .addCase(getAllUsers.pending, (state) => {
         state.usersLoading = true;
         state.usersError = null;
@@ -220,6 +206,19 @@ const authSlice = createSlice({
         state.usersLoading = false;
         state.users = payload.data;
         state.pagination = payload.pagination || null;
+        state.stats = payload.stats || null;
+
+        // Update logged-in user with SMS user_details
+        if (state.user) {
+          const currentUser = payload.data.find(
+            (user) => Number(user.id) === Number(state.user.id)
+          );
+
+          if (currentUser) {
+            state.user = currentUser;
+            saveSession(currentUser, state.token);
+          }
+        }
       })
       .addCase(getAllUsers.rejected, (state, { payload }) => {
         state.usersLoading = false;
@@ -230,4 +229,5 @@ const authSlice = createSlice({
 });
 
 export const { logout, clearUsers, clearError } = authSlice.actions;
+
 export default authSlice.reducer;

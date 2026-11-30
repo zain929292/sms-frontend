@@ -1,9 +1,3 @@
-/**
- * @file Toast.util.js
- * @module Utils/Toast
- * @description Consistent, premium-styled toast helpers built on react-hot-toast.
- */
-
 import toast from "react-hot-toast";
 
 const buildMessage = (title, subtitle) => (

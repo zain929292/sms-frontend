@@ -1,3 +1,4 @@
+
 import FilterBar from "../../utils/filter/FilterBar.util";
 import Table from "../../utils/table/Table.util";
 
@@ -14,7 +15,17 @@ import LeaveApprovalModal from "../../utils/modals/leaveRequest/LeaveApprovalMod
 import useLeaveRequest from "../../hook/LeaveRequest/useLeaveRequest";
 
 export default function LeaveRequest() {
-  const s = useLeaveRequest();
+  // Get logged-in user
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  // Roles allowed to approve / reject leave requests
+  const allowedRoles = ["admin", "principal", "vice_chancellor"];
+
+  const canApprove = allowedRoles.includes(
+    String(user.role_name || "").toLowerCase()
+  );
+
+  const s = useLeaveRequest({ canApprove });
 
   // Filter Configuration
   const filterConfig = {

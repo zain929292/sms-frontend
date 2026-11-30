@@ -6,7 +6,8 @@ import {
   CheckCircle,
   XCircle,
   ClipboardCheck,
-  Clock,
+  Clock3,
+  FileText,
 } from "lucide-react";
 
 import ModalShell from "../../../shared/ModalShell.shared";
@@ -26,7 +27,6 @@ const LeaveApprovalModal = ({
   const [approvalRemarks, setApprovalRemarks] = useState("");
   const [errors, setErrors] = useState({});
 
-  // Initialize form
   useEffect(() => {
     if (!isOpen) return;
 
@@ -35,14 +35,11 @@ const LeaveApprovalModal = ({
     setErrors({});
   }, [isOpen, leaveRequest]);
 
-  // Close modal
   const handleClose = () => {
     if (approving) return;
-
     onClose();
   };
 
-  // Select approval status
   const handleStatusChange = (value) => {
     setStatus(value);
 
@@ -52,7 +49,6 @@ const LeaveApprovalModal = ({
     }));
   };
 
-  // Submit approval
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -67,7 +63,7 @@ const LeaveApprovalModal = ({
         "Please enter approval remarks.";
     }
 
-    if (Object.keys(newErrors).length > 0) {
+    if (Object.keys(newErrors).length) {
       setErrors(newErrors);
       return;
     }
@@ -95,95 +91,98 @@ const LeaveApprovalModal = ({
     );
   };
 
+  const statusColors = {
+    pending: "bg-amber-50 text-amber-700 border-amber-200",
+    approved: "bg-green-50 text-green-700 border-green-200",
+    rejected: "bg-red-50 text-red-700 border-red-200",
+  };
+
   return (
     <ModalShell
       isOpen={isOpen}
       onClose={handleClose}
       title="Leave Request Approval"
-      subtitle="Review the request and submit your decision."
-      icon={<ClipboardCheck size={22} />}
-      maxWidth="max-w-2xl"
+      subtitle="Review and process leave request."
+      icon={<ClipboardCheck size={20} />}
+      maxWidth="max-w-xl"
       disabled={approving}
     >
       <div
-        className={`origin-center transform transition-all duration-300 ease-out ${
+        className={`transform transition-all duration-300 ${
           isAnimating
-            ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-4 scale-95 opacity-0"
+            ? "translate-y-0 opacity-100"
+            : "translate-y-3 opacity-0"
         }`}
       >
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5">
 
-          {/* Request Summary */}
-          <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          {/* Request Information */}
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
 
-            <div className="mb-4 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 text-teal-700">
-                  <CalendarDays size={18} />
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+                  <FileText size={16} />
                 </div>
 
                 <div>
                   <p className="text-xs font-bold text-slate-800">
-                    Leave Request
-                  </p>
-
-                  <p className="text-[11px] text-slate-500">
                     Request #{leaveRequest?.id || "-"}
+                  </p>
+                  <p className="text-[10px] text-slate-500">
+                    Leave application details
                   </p>
                 </div>
               </div>
 
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-[10px] font-bold uppercase text-amber-700">
+              <span
+                className={`rounded-md border px-2.5 py-1 text-[10px] font-semibold capitalize ${
+                  statusColors[leaveRequest?.status] ||
+                  statusColors.pending
+                }`}
+              >
                 {leaveRequest?.status || "Pending"}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            {/* Details */}
+            <div className="grid grid-cols-2 gap-x-5 gap-y-4 p-4">
 
-              {/* User */}
               <div>
-                <p className="mb-1 text-[11px] font-medium text-slate-500">
+                <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  <UserRound size={12} />
                   Requested By
                 </p>
-
-                <div className="flex items-center gap-2">
-                  <UserRound size={14} className="text-teal-700" />
-
-                  <p className="text-xs font-semibold text-slate-800">
-                    {leaveRequest?.user_name || "-"}
-                  </p>
-                </div>
+                <p className="text-xs font-semibold text-slate-800">
+                  {leaveRequest?.user_name || "-"}
+                </p>
               </div>
 
-              {/* Leave Type */}
               <div>
-                <p className="mb-1 text-[11px] font-medium text-slate-500">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                   Leave Type
                 </p>
-
                 <p className="text-xs font-semibold capitalize text-slate-800">
                   {leaveRequest?.leave_type || "-"}
                 </p>
               </div>
 
-              {/* Start Date */}
               <div>
-                <p className="mb-1 text-[11px] font-medium text-slate-500">
+                <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  <CalendarDays size={12} />
                   Start Date
                 </p>
-
                 <p className="text-xs font-semibold text-slate-800">
                   {formatDate(leaveRequest?.start_date)}
                 </p>
               </div>
 
-              {/* End Date */}
               <div>
-                <p className="mb-1 text-[11px] font-medium text-slate-500">
+                <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  <CalendarDays size={12} />
                   End Date
                 </p>
-
                 <p className="text-xs font-semibold text-slate-800">
                   {formatDate(leaveRequest?.end_date)}
                 </p>
@@ -192,90 +191,89 @@ const LeaveApprovalModal = ({
             </div>
 
             {/* Duration */}
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-teal-100 bg-white px-3 py-2">
-              <div className="flex items-center gap-2 text-slate-600">
-                <Clock size={15} />
-
-                <span className="text-xs font-medium">
-                  Total Leave Duration
+            <div className="mx-4 mb-3 flex items-center justify-between rounded-md bg-teal-50/70 px-3 py-2.5">
+              <div className="flex items-center gap-2 text-teal-800">
+                <Clock3 size={14} />
+                <span className="text-[11px] font-medium">
+                  Total Duration
                 </span>
               </div>
 
-              <span className="text-sm font-bold text-teal-700">
+              <span className="text-xs font-bold text-teal-800">
                 {leaveRequest?.total_days ?? 0} Days
               </span>
             </div>
 
             {/* Reason */}
-            <div className="mt-4">
-              <p className="mb-1 text-[11px] font-semibold text-slate-500">
+            <div className="border-t border-slate-100 px-4 py-3">
+              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                 Leave Reason
               </p>
 
-              <p className="rounded-lg border border-slate-100 bg-white p-3 text-xs leading-5 text-slate-700">
+              <p className="text-xs leading-5 text-slate-600">
                 {leaveRequest?.reason || "No reason provided."}
               </p>
             </div>
-
           </div>
 
-          {/* Approval Decision */}
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-slate-700">
-              Approval Decision <span className="text-red-500">*</span>
+          {/* Decision */}
+          <div className="mt-5">
+            <label className="mb-2 block text-xs font-bold text-slate-700">
+              Approval Decision
+              <span className="ml-1 text-red-500">*</span>
             </label>
 
             <div className="grid grid-cols-2 gap-3">
 
-              {/* Approve */}
               <button
                 type="button"
-                onClick={() => handleStatusChange("approved")}
                 disabled={approving}
-                className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-semibold transition-all duration-200 active:scale-95 ${
-                  status === "approved"
-                    ? "border-green-500 bg-green-50 text-green-700 ring-2 ring-green-100"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-green-300 hover:bg-green-50"
+                onClick={() => handleStatusChange("approved")}
+                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition-all ${
+                  isApproved
+                    ? "border-green-500 bg-green-50 text-green-700 ring-1 ring-green-100"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-green-400 hover:text-green-700"
                 } disabled:opacity-50`}
               >
-                <CheckCircle size={17} />
+                <CheckCircle size={15} />
                 Approve
               </button>
 
-              {/* Reject */}
               <button
                 type="button"
-                onClick={() => handleStatusChange("rejected")}
                 disabled={approving}
-                className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-semibold transition-all duration-200 active:scale-95 ${
+                onClick={() => handleStatusChange("rejected")}
+                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition-all ${
                   status === "rejected"
-                    ? "border-red-500 bg-red-50 text-red-700 ring-2 ring-red-100"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-red-300 hover:bg-red-50"
+                    ? "border-red-500 bg-red-50 text-red-700 ring-1 ring-red-100"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-red-400 hover:text-red-700"
                 } disabled:opacity-50`}
               >
-                <XCircle size={17} />
+                <XCircle size={15} />
                 Reject
               </button>
 
             </div>
 
             {errors.status && (
-              <p className="mt-1 text-xs font-medium text-red-500">
+              <p className="mt-1.5 text-[11px] text-red-500">
                 {errors.status}
               </p>
             )}
           </div>
 
-          {/* Approval Remarks */}
+          {/* Remarks */}
           <div className="mt-4">
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Approval Remarks <span className="text-red-500">*</span>
+            <label className="mb-1.5 block text-xs font-bold text-slate-700">
+              Approval Remarks
+              <span className="ml-1 text-red-500">*</span>
             </label>
 
             <textarea
               rows={3}
               maxLength={255}
               value={approvalRemarks}
+              disabled={approving}
               onChange={(e) => {
                 setApprovalRemarks(e.target.value);
 
@@ -284,38 +282,47 @@ const LeaveApprovalModal = ({
                   approval_remarks: "",
                 }));
               }}
-              disabled={approving}
-              placeholder="Enter reason for approval or rejection..."
-              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 disabled:opacity-50"
+              placeholder="Write your remarks..."
+              className={`w-full resize-none rounded-lg border bg-white px-3 py-2.5 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:ring-2 disabled:opacity-50 ${
+                errors.approval_remarks
+                  ? "border-red-300 focus:border-red-400 focus:ring-red-50"
+                  : "border-slate-200 focus:border-teal-500 focus:ring-teal-50"
+              }`}
             />
 
-            {errors.approval_remarks && (
-              <p className="mt-1 text-xs font-medium text-red-500">
-                {errors.approval_remarks}
-              </p>
-            )}
+            <div className="mt-1 flex items-center justify-between">
+              {errors.approval_remarks ? (
+                <p className="text-[10px] text-red-500">
+                  {errors.approval_remarks}
+                </p>
+              ) : (
+                <span className="text-[10px] text-slate-400">
+                  Maximum 255 characters
+                </span>
+              )}
 
-            <p className="mt-1 text-right text-[11px] text-slate-400">
-              {approvalRemarks.length}/255
-            </p>
+              <span className="text-[10px] text-slate-400">
+                {approvalRemarks.length}/255
+              </span>
+            </div>
           </div>
 
           {/* Decision Preview */}
           {status && (
             <div
-              className={`mt-4 flex items-center gap-2 rounded-lg p-3 ${
+              className={`mt-3 flex items-center gap-2 rounded-md px-3 py-2 ${
                 isApproved
                   ? "bg-green-50 text-green-700"
                   : "bg-red-50 text-red-700"
               }`}
             >
               {isApproved ? (
-                <CheckCircle size={17} />
+                <CheckCircle size={14} />
               ) : (
-                <XCircle size={17} />
+                <XCircle size={14} />
               )}
 
-              <p className="text-xs font-semibold">
+              <p className="text-[11px] font-medium">
                 {isApproved
                   ? "This request will be approved."
                   : "This request will be rejected."}
@@ -324,13 +331,12 @@ const LeaveApprovalModal = ({
           )}
 
           {/* Footer */}
-          <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
-
+          <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={approving}
-              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-slate-50 hover:text-slate-800 active:scale-95 disabled:opacity-50"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
             >
               Cancel
             </button>
@@ -338,19 +344,29 @@ const LeaveApprovalModal = ({
             <button
               type="submit"
               disabled={approving || !status}
-              className={`flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`flex min-w-[145px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
                 isApproved
                   ? "bg-green-600 hover:bg-green-700"
                   : "bg-red-600 hover:bg-red-700"
               }`}
             >
-              {approving
-                ? "Processing..."
-                : isApproved
-                  ? "Confirm Approval"
-                  : "Confirm Rejection"}
+              {approving ? (
+                <>
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Processing...
+                </>
+              ) : isApproved ? (
+                <>
+                  <CheckCircle size={14} />
+                  Confirm Approval
+                </>
+              ) : (
+                <>
+                  <XCircle size={14} />
+                  Confirm Rejection
+                </>
+              )}
             </button>
-
           </div>
 
         </form>
