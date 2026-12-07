@@ -186,11 +186,11 @@ export default function MarksSheetTable({
           {/* Header */}
           <thead className="bg-slate-50">
             <tr>
-              <th className="sticky left-0 z-20 min-w-[190px] border-b border-r border-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              <th className="sticky left-0 z-20 min-w-[110px] border-b border-r border-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-600">
                 Student
               </th>
 
-              <th className="min-w-[100px] border-b border-r border-slate-200 px-3 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              <th className="min-w-[50px] border-b border-r border-slate-200 px-3 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-600">
                 Roll No.
               </th>
 
