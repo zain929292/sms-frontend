@@ -37,6 +37,31 @@ export default function ExamResultsTableSection({
   const hasMarksSheetSelection =
     Boolean(selectedExamId) && Boolean(selectedClassId);
 
+  const isAllRecordsView = !hasMarksSheetSelection;
+
+  const savedMarksRecords = (m.savedSubjectMarks || []).filter(
+    (item) => {
+      const search = (m.searchTerm || "").trim().toLowerCase();
+
+      if (!search) return true;
+
+      return (
+        String(item.student_name || "")
+          .toLowerCase()
+          .includes(search) ||
+        String(item.subject_name || "")
+          .toLowerCase()
+          .includes(search) ||
+        String(item.class_name || "")
+          .toLowerCase()
+          .includes(search) ||
+        String(item.exam_name || "")
+          .toLowerCase()
+          .includes(search)
+      );
+    }
+  );
+
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       {/* Header */}
@@ -51,6 +76,8 @@ export default function ExamResultsTableSection({
           <p className="mt-0.5 text-xs text-slate-500">
             {isOverallTab
               ? "View and manage student examination results"
+              : isAllRecordsView
+              ? "View all saved student marks records"
               : "Enter and manage subject-wise student marks"}
           </p>
         </div>
@@ -60,41 +87,40 @@ export default function ExamResultsTableSection({
 
           {isOverallTab
             ? `${r.pagination.total || 0} results`
+            : isAllRecordsView
+            ? `${savedMarksRecords.length} records`
             : `${m.marksSheetStudents?.length || 0} students`}
         </div>
       </div>
 
       {/* Main Tabs */}
+      <div className="border-b border-slate-200 px-4 py-3">
+        <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
+          <button
+            type="button"
+            onClick={() => onTabChange?.("overall")}
+            className={`rounded-md px-4 py-2 text-xs font-semibold transition-all duration-200 ${
+              isOverallTab
+                ? "bg-teal-700 text-white shadow-sm"
+                : "text-slate-500 hover:bg-white hover:text-slate-700"
+            }`}
+          >
+            Overall Results
+          </button>
 
-{/* Main Tabs */}
-<div className="border-b border-slate-200 px-4 py-3">
-  <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
-    <button
-      type="button"
-      onClick={() => onTabChange?.("overall")}
-      className={`rounded-md px-4 py-2 text-xs font-semibold transition-all duration-200 ${
-        isOverallTab
-          ? "bg-teal-700 text-white shadow-sm"
-          : "text-slate-500 hover:bg-white hover:text-slate-700"
-      }`}
-    >
-      Overall Results
-    </button>
-
-    <button
-      type="button"
-      onClick={() => onTabChange?.("marks")}
-      className={`rounded-md px-4 py-2 text-xs font-semibold transition-all duration-200 ${
-        !isOverallTab
-          ? "bg-teal-700 text-white shadow-sm"
-          : "text-slate-500 hover:bg-white hover:text-slate-700"
-      }`}
-    >
-      Marks Sheet
-    </button>
-  </div>
-</div>
-
+          <button
+            type="button"
+            onClick={() => onTabChange?.("marks")}
+            className={`rounded-md px-4 py-2 text-xs font-semibold transition-all duration-200 ${
+              !isOverallTab
+                ? "bg-teal-700 text-white shadow-sm"
+                : "text-slate-500 hover:bg-white hover:text-slate-700"
+            }`}
+          >
+            Marks Sheet
+          </button>
+        </div>
+      </div>
 
       {/* Shared Filters */}
       <div className="border-b border-slate-100 p-3">
@@ -114,7 +140,7 @@ export default function ExamResultsTableSection({
               placeholder={
                 isOverallTab
                   ? "Search student name..."
-                  : "Search student or roll number..."
+                  : "Search student, subject, class or exam..."
               }
               className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none transition focus:border-teal-500"
             />
@@ -279,28 +305,95 @@ export default function ExamResultsTableSection({
       {/* Marks Sheet */}
       {!isOverallTab && (
         <>
-          {!hasMarksSheetSelection ? (
-            <div className="flex flex-col items-center justify-center py-14">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
-                <FileText size={22} />
-              </div>
-
-              <p className="text-sm font-semibold text-slate-700">
-                Select Exam and Class
-              </p>
-
-              <p className="mt-1 text-xs text-slate-400">
-                Please select an exam and class to load the student marks sheet.
-              </p>
-            </div>
-          ) : m.marksSheetLoading ? (
+          {m.marksSheetLoading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-14">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
 
               <p className="text-xs text-slate-500">
-                Loading student marks sheet...
+                Loading student marks...
               </p>
             </div>
+          ) : isAllRecordsView ? (
+            savedMarksRecords.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-14">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                  <FileText size={22} />
+                </div>
+
+                <p className="text-sm font-semibold text-slate-700">
+                  No saved marks found
+                </p>
+
+                <p className="mt-1 text-xs text-slate-400">
+                  Saved student marks will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[750px] text-left text-xs">
+                  <thead className="border-b border-slate-200 bg-slate-50">
+                    <tr className="text-[11px] font-semibold uppercase text-slate-500">
+                      <th className="px-4 py-3">Student</th>
+                      <th className="px-4 py-3">Class</th>
+                      <th className="px-4 py-3">Exam</th>
+                      <th className="px-4 py-3">Subject</th>
+                      <th className="px-4 py-3 text-center">Obtained</th>
+                      <th className="px-4 py-3 text-center">Total</th>
+                      <th className="px-4 py-3 text-center">Percentage</th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100">
+                    {savedMarksRecords.map((item) => {
+                      const obtained = Number(item.obtained_marks || 0);
+                      const total = Number(item.total_marks || 0);
+
+                      const percentage =
+                        total > 0
+                          ? ((obtained / total) * 100).toFixed(1)
+                          : "0.0";
+
+                      return (
+                        <tr
+                          key={item.id}
+                          className="transition hover:bg-slate-50"
+                        >
+                          <td className="px-4 py-3 font-medium text-slate-800">
+                            {item.student_name || "-"}
+                          </td>
+
+                          <td className="px-4 py-3 text-slate-600">
+                            {item.class_name || "-"}
+                          </td>
+
+                          <td className="px-4 py-3 text-slate-600">
+                            {item.exam_name || "-"}
+                          </td>
+
+                          <td className="px-4 py-3 text-slate-600">
+                            {item.subject_name || "-"}
+                          </td>
+
+                          <td className="px-4 py-3 text-center font-semibold text-teal-700">
+                            {item.obtained_marks ?? "-"}
+                          </td>
+
+                          <td className="px-4 py-3 text-center text-slate-600">
+                            {item.total_marks ?? "-"}
+                          </td>
+
+                          <td className="px-4 py-3 text-center">
+                            <span className="rounded-md bg-teal-50 px-2 py-1 font-semibold text-teal-700">
+                              {percentage}%
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )
           ) : (
             <MarksSheetTable
               students={m.marksSheetStudents || []}

@@ -63,104 +63,106 @@ export default function useExamMarksSheet({
   // Fetch Marks Sheet
   // --------------------------------------------------
 
-  const fetchMarksSheet = useCallback(async () => {
-    if (
-      selectedExamId === "all" ||
-      selectedClassTab === "all"
-    ) {
-      setMarksSheetStudents([]);
-      setMarksSheetSubjects([]);
-      setSavedSubjectMarks([]);
-      return;
+
+const fetchMarksSheet = useCallback(async () => {
+  setMarksSheetLoading(true);
+
+  try {
+    const params = {
+      page: 1,
+      limit: 100,
+    };
+
+    // Apply filters only when a specific value is selected
+    if (selectedExamId !== "all") {
+      params.exam_id = Number(selectedExamId);
     }
 
-    setMarksSheetLoading(true);
-
-    try {
-      const examId = Number(selectedExamId);
-      const classId = Number(selectedClassTab);
-
-      const [scheduleResponse, marksResponse] = await Promise.all([
-        getExamSchedules({
-          exam_id: examId,
-          class_id: classId,
-          page: 1,
-          limit: 100,
-        }),
-
-        getExamSubjectResults({
-          exam_id: examId,
-          class_id: classId,
-          page: 1,
-          limit: 100,
-        }),
-      ]);
-
-      const scheduleRecords = Array.isArray(
-        scheduleResponse.data?.data
-      )
-        ? scheduleResponse.data.data
-        : [];
-
-      const marksRecords = Array.isArray(
-        marksResponse.data?.data
-      )
-        ? marksResponse.data.data
-        : [];
-
-      setSavedSubjectMarks(marksRecords);
-
-      const uniqueSubjects = [
-        ...new Map(
-          scheduleRecords.map((item) => [
-            Number(item.subject_id),
-            {
-              subject_id: Number(item.subject_id),
-              subject_name:
-                item.subject?.name || "Unknown Subject",
-              total_marks: Number(item.total_marks || 0),
-              passing_marks: Number(item.passing_marks || 0),
-            },
-          ])
-        ).values(),
-      ];
-
-      setMarksSheetSubjects(uniqueSubjects);
-
-      const classStudents = students
-        .filter(
-          (student) =>
-            student.status === "active" &&
-            Number(student.class_id) === classId
-        )
-        .map((student) => ({
-          id: Number(student.id),
-          student_name:
-            student.student_name ||
-            student.name ||
-            "Unknown Student",
-          class_name:
-            student.class_name ||
-            student.classes?.name ||
-            "Class",
-          roll_number: student.roll_number || "-",
-        }));
-
-      setMarksSheetStudents(classStudents);
-    } catch (error) {
-      console.error("Failed to fetch marks sheet:", error);
-
-      toast.error(
-        getErrorMessage(error, "Failed to fetch marks sheet.")
-      );
-
-      setMarksSheetStudents([]);
-      setMarksSheetSubjects([]);
-      setSavedSubjectMarks([]);
-    } finally {
-      setMarksSheetLoading(false);
+    if (selectedClassTab !== "all") {
+      params.class_id = Number(selectedClassTab);
     }
-  }, [selectedExamId, selectedClassTab, students]);
+
+    const [scheduleResponse, marksResponse] = await Promise.all([
+      getExamSchedules(params),
+      getExamSubjectResults(params),
+    ]);
+
+    const scheduleRecords = Array.isArray(
+      scheduleResponse.data?.data
+    )
+      ? scheduleResponse.data.data
+      : [];
+
+    const marksRecords = Array.isArray(
+      marksResponse.data?.data
+    )
+      ? marksResponse.data.data
+      : [];
+
+    setSavedSubjectMarks(marksRecords);
+
+    // Unique subjects
+    const uniqueSubjects = [
+      ...new Map(
+        scheduleRecords.map((item) => [
+          Number(item.subject_id),
+          {
+            subject_id: Number(item.subject_id),
+            subject_name:
+              item.subject?.name || "Unknown Subject",
+            total_marks: Number(item.total_marks || 0),
+            passing_marks: Number(item.passing_marks || 0),
+          },
+        ])
+      ).values(),
+    ];
+
+    setMarksSheetSubjects(uniqueSubjects);
+
+    // Students according to selected class
+    const classStudents = students
+      .filter((student) => {
+        if (student.status !== "active") return false;
+
+        if (selectedClassTab === "all") {
+          return true;
+        }
+
+        return (
+          Number(student.class_id) ===
+          Number(selectedClassTab)
+        );
+      })
+      .map((student) => ({
+        id: Number(student.id),
+        student_name:
+          student.student_name ||
+          student.name ||
+          "Unknown Student",
+        class_name:
+          student.class_name ||
+          student.classes?.name ||
+          "Class",
+        class_id: Number(student.class_id),
+        roll_number: student.roll_number || "-",
+      }));
+
+    setMarksSheetStudents(classStudents);
+  } catch (error) {
+    console.error("Failed to fetch marks sheet:", error);
+
+    toast.error(
+      getErrorMessage(error, "Failed to fetch marks sheet.")
+    );
+
+    setMarksSheetStudents([]);
+    setMarksSheetSubjects([]);
+    setSavedSubjectMarks([]);
+  } finally {
+    setMarksSheetLoading(false);
+  }
+}, [selectedExamId, selectedClassTab, students]);
+
 
   // --------------------------------------------------
   // Initial Data
@@ -182,53 +184,67 @@ export default function useExamMarksSheet({
   // Save Student Marks
   // --------------------------------------------------
 
-  const handleSaveSubjectMarks = useCallback(
-    async (payload) => {
-      const studentId = payload?.students?.[0]?.student_id;
 
-      if (!studentId) {
-        toast.error("Student information is missing.");
-        return false;
+const handleSaveSubjectMarks = useCallback(
+  async (payload) => {
+    const studentId = payload?.students?.[0]?.student_id;
+
+    if (!studentId) {
+      toast.error("Student information is missing.");
+      return false;
+    }
+
+    if (
+      selectedExamId === "all" ||
+      selectedClassTab === "all"
+    ) {
+      toast.error("Select a specific exam and class to save marks.");
+      return false;
+    }
+
+    if (!payload?.exam_id || !payload?.class_id) {
+      toast.error("Please select an exam and class.");
+      return false;
+    }
+
+    setSavingStudentId(studentId);
+
+    try {
+      await createExamSubjectResults(payload);
+
+      toast.success("Student marks saved successfully.");
+
+      await fetchMarksSheet();
+
+      return true;
+    } catch (error) {
+      console.error("Failed to save student marks:", error);
+
+      const errors = error?.response?.data?.errors;
+
+      if (errors) {
+        Object.values(errors)
+          .flat()
+          .filter(Boolean)
+          .forEach((message) => toast.error(message));
+      } else {
+        toast.error(
+          getErrorMessage(error, "Failed to save student marks.")
+        );
       }
 
-      if (!payload?.exam_id || !payload?.class_id) {
-        toast.error("Please select an exam and class.");
-        return false;
-      }
+      return false;
+    } finally {
+      setSavingStudentId(null);
+    }
+  },
+  [
+    fetchMarksSheet,
+    selectedExamId,
+    selectedClassTab,
+  ]
+);
 
-      setSavingStudentId(studentId);
-
-      try {
-        await createExamSubjectResults(payload);
-
-        toast.success("Student marks saved successfully.");
-
-        await fetchMarksSheet();
-
-        return true;
-      } catch (error) {
-        console.error("Failed to save student marks:", error);
-
-        const errors = error?.response?.data?.errors;
-
-        if (errors) {
-          Object.values(errors)
-            .flat()
-            .filter(Boolean)
-            .forEach((message) => toast.error(message));
-        } else {
-          toast.error(
-            getErrorMessage(error, "Failed to save student marks.")
-          );
-        }
-
-        return false;
-      } finally {
-        setSavingStudentId(null);
-      }
-    },
-    [fetchMarksSheet]
-  );
 
   // --------------------------------------------------
   // Search Students
