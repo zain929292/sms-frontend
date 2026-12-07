@@ -11,7 +11,7 @@ const EMPTY_FORM = {
   phone: "",
   dob: "",
   gender: "male",
-  religion: "",
+  religion: "Islam",
   address: "",
   city: "",
   state: "",
@@ -33,6 +33,10 @@ const STATUS_OPTIONS = [
   { value: "active", label: "Active" },
   { value: "inactive", label: "Inactive" },
   { value: "passout", label: "Passout" },
+];
+const RELIGION_OPTIONS = [
+  { value: "Islam", label: "Islam" },
+  { value: "other", label: "Other"}
 ];
 
 const StudentModal = ({
@@ -110,7 +114,7 @@ const StudentModal = ({
       phone: String(form.phone ?? "").trim(),
       dob: form.dob || null,
       gender: form.gender || "male",
-      religion: String(form.religion ?? "").trim(),
+      religion: form.religion || "Islam",
       address: String(form.address ?? "").trim(),
       city: String(form.city ?? "").trim(),
       state: String(form.state ?? "").trim(),
@@ -199,6 +203,7 @@ const StudentModal = ({
             type="date"
             value={form.admission_date}
             onChange={handleChange}
+            required
           />
 
           <FormField
@@ -223,6 +228,8 @@ const StudentModal = ({
             value={form.religion}
             onChange={handleChange}
             placeholder="Enter religion"
+            options={RELIGION_OPTIONS}
+            required
           />
 
           <FormField
