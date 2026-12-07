@@ -16,7 +16,6 @@ import {
 
 import {
   ASSIGNMENTS_DATA,
-  EXAMS_DATA,
 } from "../../components/Dashboard.Charts/chartData";
 
 const DashboardCharts = ({ stats }) => {
@@ -46,6 +45,18 @@ const DashboardCharts = ({ stats }) => {
     { name: "Pending", value: stats?.fees?.pending ?? 0 },
     { name: "Partial", value: stats?.fees?.partial ?? 0 },
   ];
+
+  // Average Marks by Subject (API Data)
+  const subjectAverages = (stats?.subject_averages ?? []).map((item) => ({
+    name: item.subject_name,
+    marks: Number(item.average_marks) || 0,
+  }));
+
+  // Exam Performance by Class
+  const examPerformanceByClass = (stats?.class_averages ?? []).map((item) => ({
+    name: item.class_name,
+    marks: Number(item.average_marks) || 0,
+  }));
 
   return (
     <div className="space-y-4">
@@ -106,13 +117,14 @@ const DashboardCharts = ({ stats }) => {
         />
       </div>
 
-      {/* Assignments */}
+      {/* Exam Performance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <BarCard
-          title="Assignments Overview"
-          Icon={ClipboardList}
-          iconClass="text-amber-600"
-          data={ASSIGNMENTS_DATA}
+          title="Exam Performance by Class"
+          Icon={GraduationCap}
+          iconClass="text-purple-600"
+          data={examPerformanceByClass}
+          dataKey="marks"
           color="#034A52"
         />
 
@@ -120,7 +132,7 @@ const DashboardCharts = ({ stats }) => {
           title="Average Marks by Subject"
           Icon={GraduationCap}
           iconClass="text-purple-600"
-          data={EXAMS_DATA}
+          data={subjectAverages}
           dataKey="marks"
           color="#10B981"
         />

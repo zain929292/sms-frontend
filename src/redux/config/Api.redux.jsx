@@ -36,8 +36,8 @@ import CONFIG from "./Config.redux";
 const isDesktop = window.acadexDesktop?.isDesktop === true;
 
 const API_URL = isDesktop
-  ? CONFIG.BACKEND_API_URL
-  : CONFIG.BACKEND_API_URL;
+  ? CONFIG.LOCAL_API_URL
+  : CONFIG.LOCAL_API_URL;
 
 export const api = axios.create({
   baseURL: API_URL,
