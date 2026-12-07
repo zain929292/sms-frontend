@@ -14,32 +14,19 @@ export default function MarksSheetTable({
 }) {
   const [marks, setMarks] = useState({});
 
-  // --------------------------------------------------
-  // Load Existing Marks
-  // --------------------------------------------------
-
   useEffect(() => {
     const initialMarks = {};
 
     savedMarks.forEach((item) => {
       const key = `${item.student_id}-${item.subject_id}`;
-
       initialMarks[key] = item.obtained_marks ?? "";
     });
 
     setMarks(initialMarks);
   }, [savedMarks, examId, classId]);
 
-  // --------------------------------------------------
-  // Helpers
-  // --------------------------------------------------
-
   const getMarkKey = (studentId, subjectId) =>
     `${studentId}-${subjectId}`;
-
-  // --------------------------------------------------
-  // Handle Marks Change
-  // --------------------------------------------------
 
   const handleMarksChange = (
     studentId,
@@ -65,18 +52,13 @@ export default function MarksSheetTable({
     }));
   };
 
-  // --------------------------------------------------
-  // Student Total
-  // --------------------------------------------------
-
   const getStudentTotal = (studentId) => {
     let obtained = 0;
     let total = 0;
     let enteredCount = 0;
 
     subjects.forEach((subject) => {
-      const value =
-        marks[getMarkKey(studentId, subject.subject_id)];
+      const value = marks[getMarkKey(studentId, subject.subject_id)];
 
       if (value !== undefined && value !== "") {
         obtained += Number(value);
@@ -85,16 +67,8 @@ export default function MarksSheetTable({
       }
     });
 
-    return {
-      obtained,
-      total,
-      enteredCount,
-    };
+    return { obtained, total, enteredCount };
   };
-
-  // --------------------------------------------------
-  // Save Student Marks
-  // --------------------------------------------------
 
   const handleSave = async (student) => {
     const studentSubjects = subjects
@@ -112,9 +86,7 @@ export default function MarksSheetTable({
         ),
       }));
 
-    if (!studentSubjects.length || !onSave) {
-      return;
-    }
+    if (!studentSubjects.length || !onSave) return;
 
     await onSave({
       exam_id: Number(examId),
@@ -128,10 +100,6 @@ export default function MarksSheetTable({
     });
   };
 
-  // --------------------------------------------------
-  // Loading
-  // --------------------------------------------------
-
   if (loading) {
     return (
       <div className="py-12 text-center text-sm text-slate-500">
@@ -140,17 +108,12 @@ export default function MarksSheetTable({
     );
   }
 
-  // --------------------------------------------------
-  // Empty States
-  // --------------------------------------------------
-
   if (!examId || !classId) {
     return (
       <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center">
         <p className="text-sm font-semibold text-slate-700">
           Select an exam and class
         </p>
-
         <p className="mt-1 text-xs text-slate-500">
           Choose an exam and class to load the marks sheet.
         </p>
@@ -164,7 +127,6 @@ export default function MarksSheetTable({
         <p className="text-sm font-semibold text-slate-700">
           No marks sheet data available
         </p>
-
         <p className="mt-1 text-xs text-slate-500">
           {subjects.length === 0
             ? "No subjects are scheduled for this exam and class."
@@ -174,52 +136,45 @@ export default function MarksSheetTable({
     );
   }
 
-  // --------------------------------------------------
-  // Table
-  // --------------------------------------------------
-
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse text-left">
-
-          {/* Header */}
+        <table className="w-full min-w-max border-collapse text-left">
           <thead className="bg-slate-50">
             <tr>
-              <th className="sticky left-0 z-20 min-w-[110px] border-b border-r border-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              <th className="sticky left-0 z-20 min-w-[65px] border-b border-r border-slate-200 bg-slate-50 px-2 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-600 sm:min-w-[160px] sm:px-4 sm:py-3 sm:text-[11px]">
                 Student
               </th>
 
-              <th className="min-w-[50px] border-b border-r border-slate-200 px-3 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              <th className="min-w-[45px] border-b border-r border-slate-200 px-2 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-600 sm:min-w-[80px] sm:px-3 sm:py-3 sm:text-[11px]">
                 Roll No.
               </th>
 
               {subjects.map((subject) => (
                 <th
                   key={subject.subject_id}
-                  className="min-w-[125px] border-b border-r border-slate-200 px-3 py-3 text-center"
+                  className="min-w-[85px] border-b border-r border-slate-200 px-2 py-2 text-center sm:min-w-[125px] sm:px-3 sm:py-3"
                 >
-                  <p className="text-xs font-bold text-slate-700">
+                  <p className="max-w-[110px] text-[10px] font-bold leading-tight text-slate-700 sm:max-w-none sm:text-xs">
                     {subject.subject_name || subject.name || "Subject"}
                   </p>
 
-                  <p className="mt-1 text-[10px] font-medium text-slate-500">
+                  <p className="mt-1 text-[9px] font-medium text-slate-500 sm:text-[10px]">
                     Out of {Number(subject.total_marks || 0)}
                   </p>
                 </th>
               ))}
 
-              <th className="min-w-[125px] border-b border-r border-slate-200 px-3 py-3 text-center text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              <th className="min-w-[100px] border-b border-r border-slate-200 px-2 py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-600 sm:min-w-[125px] sm:px-3 sm:py-3 sm:text-[11px]">
                 Total
               </th>
 
-              <th className="sticky right-0 z-20 min-w-[100px] border-b border-slate-200 bg-slate-50 px-3 py-3 text-center text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              <th className="sticky right-0 z-20 min-w-[65px] border-b border-slate-200 bg-slate-50 px-1.5 py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-600 sm:min-w-[100px] sm:px-3 sm:py-3 sm:text-[11px]">
                 Action
               </th>
             </tr>
           </thead>
 
-          {/* Body */}
           <tbody className="divide-y divide-slate-100">
             {students.map((student) => {
               const studentTotal = getStudentTotal(student.id);
@@ -232,9 +187,8 @@ export default function MarksSheetTable({
                   key={student.id}
                   className="transition hover:bg-slate-50/70"
                 >
-                  {/* Student */}
-                  <td className="sticky left-0 z-10 border-r border-slate-100 bg-white px-4 py-3">
-                    <p className="text-xs font-bold text-slate-800">
+                  <td className="sticky left-0 z-10 border-r border-slate-100 bg-white px-2 py-2 sm:px-4 sm:py-3">
+                    <p className="max-w-[105px] break-words text-[10px] font-bold leading-tight text-slate-800 sm:max-w-[150px] sm:text-xs">
                       {student.student_name ||
                         student.student?.name ||
                         student.name ||
@@ -242,14 +196,12 @@ export default function MarksSheetTable({
                     </p>
                   </td>
 
-                  {/* Roll Number */}
-                  <td className="border-r border-slate-100 px-3 py-3">
-                    <span className="text-xs font-medium text-slate-600">
+                  <td className="border-r border-slate-100 px-2 py-2 sm:px-3 sm:py-3">
+                    <span className="text-[10px] font-medium text-slate-600 sm:text-xs">
                       {student.roll_number || "-"}
                     </span>
                   </td>
 
-                  {/* Subject Marks */}
                   {subjects.map((subject) => {
                     const value =
                       marks[
@@ -259,7 +211,7 @@ export default function MarksSheetTable({
                     return (
                       <td
                         key={subject.subject_id}
-                        className="border-r border-slate-100 px-3 py-2"
+                        className="border-r border-slate-100 px-1.5 py-2 sm:px-3"
                       >
                         <input
                           type="number"
@@ -276,27 +228,25 @@ export default function MarksSheetTable({
                               subject.total_marks
                             )
                           }
-                          className="w-full rounded-md border border-slate-200 bg-white px-2 py-2 text-center text-xs font-semibold text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                          className="w-full min-w-[58px] rounded border border-slate-200 bg-white px-1 py-1.5 text-center text-[11px] font-semibold text-slate-700 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-100 sm:min-w-[80px] sm:rounded-md sm:px-2 sm:py-2 sm:text-xs"
                         />
                       </td>
                     );
                   })}
 
-                  {/* Total */}
-                  <td className="border-r border-slate-100 px-3 py-3 text-center">
-                    <p className="text-xs font-bold text-slate-800">
+                  <td className="border-r border-slate-100 px-1.5 py-2 text-center sm:px-3 sm:py-3">
+                    <p className="whitespace-nowrap text-[10px] font-bold tabular-nums text-slate-800 sm:text-xs">
                       {studentTotal.enteredCount > 0
                         ? `${studentTotal.obtained.toFixed(2)} / ${studentTotal.total.toFixed(2)}`
                         : "—"}
                     </p>
 
-                    <p className="mt-1 text-[10px] text-slate-500">
+                    <p className="mt-0.5 whitespace-nowrap text-[9px] text-slate-500 sm:mt-1 sm:text-[10px]">
                       {studentTotal.enteredCount}/{subjects.length} subjects
                     </p>
                   </td>
 
-                  {/* Save */}
-                  <td className="sticky right-0 z-10 bg-white px-3 py-3 text-center">
+                  <td className="sticky right-0 z-10 bg-white px-1 py-2 text-center sm:px-3 sm:py-3">
                     <button
                       type="button"
                       disabled={
@@ -305,14 +255,13 @@ export default function MarksSheetTable({
                         !onSave
                       }
                       onClick={() => handleSave(student)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 py-2 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-1 rounded bg-[var(--primary)] px-1.5 py-1.5 text-[9px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-1.5 sm:rounded-md sm:px-3 sm:py-2 sm:text-[11px]"
                     >
                       {isSaving ? (
-                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        <span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-white border-t-transparent sm:h-3 sm:w-3" />
                       ) : (
-                        <Save size={13} />
+                        <Save size={11} />
                       )}
-
                       Save
                     </button>
                   </td>
@@ -320,7 +269,6 @@ export default function MarksSheetTable({
               );
             })}
           </tbody>
-
         </table>
       </div>
     </div>
